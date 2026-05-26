@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tonight</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#16100f">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tonight">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{height:100%;}
+  body{
+    --bg:#16100f; --bg2:#1f1715; --card:#241a18; --line:#3a2a26;
+    --cream:#f1e7d9; --muted:#a3908a; --ember:#f0a868; --ember-deep:#d97a45; --dim:#3c2e2a;
+    font-family:'Newsreader',Georgia,serif; color:var(--cream);
+    min-height:100%; padding:38px 20px 44px;
+    background:
+      radial-gradient(120% 80% at 50% -10%, rgba(240,168,104,0.14), transparent 60%),
+      radial-gradient(90% 60% at 50% 120%, rgba(217,122,69,0.08), transparent 60%),
+      linear-gradient(180deg, var(--bg), var(--bg2));
+    background-attachment:fixed;
+    display:flex; flex-direction:column; align-items:center;
+    animation:fade .7s ease both;
+  }
+  @keyframes fade{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+  .lamp{
+    width:38px;height:38px;border-radius:50%;
+    background:radial-gradient(circle at 50% 40%, #ffd9a8, var(--ember) 55%, var(--ember-deep));
+    box-shadow:0 0 28px 6px rgba(240,168,104,0.45);
+    margin-bottom:22px; animation:glow 5s ease-in-out infinite;
+  }
+  @keyframes glow{0%,100%{box-shadow:0 0 24px 4px rgba(240,168,104,0.35);}50%{box-shadow:0 0 34px 9px rgba(240,168,104,0.55);}}
+  .card{
+    width:100%; max-width:430px; background:linear-gradient(180deg,var(--card),#1e1513);
+    border:1px solid var(--line); border-radius:22px; padding:34px 28px 30px;
+    box-shadow:0 30px 60px -30px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,225,190,0.05);
+    text-align:center;
+  }
+  .date{font-size:13px;letter-spacing:0.18em;text-transform:uppercase;color:var(--muted);margin-bottom:18px;}
+  .q{font-family:'Fraunces',serif;font-weight:500;font-size:30px;line-height:1.2;letter-spacing:-0.01em;margin-bottom:26px;}
+  .q em{font-style:italic;color:var(--ember);}
+  .choices{display:flex;flex-direction:column;gap:12px;}
+  .btn{
+    font-family:'Newsreader',serif;font-size:18px;cursor:pointer;
+    padding:15px 18px;border-radius:14px;border:1px solid var(--line);
+    background:transparent;color:var(--cream);transition:all .25s ease;
+  }
+  .btn:hover{border-color:var(--ember);transform:translateY(-1px);}
+  .btn.sel-mine{
+    background:linear-gradient(180deg, rgba(240,168,104,0.22), rgba(217,122,69,0.12));
+    border-color:var(--ember);color:#ffe6c8;box-shadow:0 0 22px -6px rgba(240,168,104,0.6);
+  }
+  .btn.sel-away{background:rgba(255,255,255,0.03);border-color:#4a3a35;color:var(--muted);}
+  .pop{animation:pop .9s ease;}
+  @keyframes pop{0%{transform:scale(1);}30%{transform:scale(1.04);}100%{transform:scale(1);}}
+  .reentry{margin-top:18px;font-size:15.5px;line-height:1.5;color:var(--muted);font-style:italic;animation:fade .5s ease both;}
+  .week{width:100%;max-width:430px;margin-top:26px;text-align:center;}
+  .dots{display:flex;justify-content:space-between;gap:6px;margin-bottom:14px;}
+  .day{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;}
+  .dot{width:26px;height:26px;border-radius:50%;border:1px solid var(--dim);background:transparent;transition:all .4s ease;}
+  .dot.mine{background:radial-gradient(circle at 50% 40%, #ffd9a8, var(--ember) 60%, var(--ember-deep));border-color:var(--ember);box-shadow:0 0 14px -2px rgba(240,168,104,0.7);}
+  .dot.away{background:var(--dim);border-color:#4a3a35;}
+  .dot.today{outline:2px solid rgba(240,168,104,0.4);outline-offset:3px;}
+  .dlabel{font-size:12px;color:var(--muted);letter-spacing:0.08em;}
+  .tally{font-family:'Fraunces',serif;font-size:19px;font-weight:500;margin-top:6px;}
+  .tally b{color:var(--ember);}
+  .verdict{font-size:15.5px;line-height:1.55;color:var(--muted);margin-top:10px;font-style:italic;}
+  .foot{font-size:13px;color:#6f5d57;margin-top:26px;max-width:430px;text-align:center;line-height:1.5;}
+</style>
+</head>
+<body>
+  <div class="lamp"></div>
+  <div class="card">
+    <div class="date" id="date"></div>
+    <div class="q">Did tonight <em>feel like mine?</em></div>
+    <div class="choices">
+      <button class="btn" id="btn-mine" onclick="answer('mine')">Yes &mdash; it was mine</button>
+      <button class="btn" id="btn-away" onclick="answer('away')">It got away from me</button>
+    </div>
+    <div class="reentry" id="reentry" style="display:none"></div>
+  </div>
+
+  <div class="week">
+    <div class="dots" id="dots"></div>
+    <div class="tally" id="tally"></div>
+    <div class="verdict" id="verdict"></div>
+  </div>
+
+  <div class="foot">
+    A good week is four or five. Which means two or three nights can get away from you
+    and it&rsquo;s still a good week. You&rsquo;re allowed to lose nights. You&rsquo;re
+    not allowed to lose tomorrow to shame about one.
+  </div>
+
+  <div class="foot" id="nosave" style="display:none;color:#b5764a;border-top:1px solid var(--line);padding-top:16px;">
+    Heads up: this is open in a preview that can&rsquo;t save between sessions. Your taps work
+    right now but won&rsquo;t be remembered. Open this file in a real browser to keep your history
+    &mdash; or just use the live tracker card in the Claude app, which saves automatically.
+  </div>
+
+<script>
+  var WEEKDAY = ["S","M","T","W","T","F","S"];
+  function fmt(d){
+    return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  }
+  function lastNDays(n){
+    var out=[], today=new Date();
+    for(var i=n-1;i>=0;i--){var d=new Date(today);d.setDate(today.getDate()-i);out.push(d);}
+    return out;
+  }
+  // Detect whether persistent storage actually works here.
+  var storageOK = false;
+  try{ localStorage.setItem("__t","1"); localStorage.removeItem("__t"); storageOK = true; }
+  catch(e){ storageOK = false; }
+  var memStore = {}; // in-memory fallback so the UI always responds in a preview
+
+  function loadLog(){
+    if(storageOK){
+      try{ return JSON.parse(localStorage.getItem("nights-log")||"{}"); }catch(e){ return {}; }
+    }
+    return memStore;
+  }
+  function saveLog(log){
+    memStore = log;
+    if(storageOK){
+      try{ localStorage.setItem("nights-log", JSON.stringify(log)); }catch(e){ storageOK = false; }
+    }
+  }
+
+  var todayKey = fmt(new Date());
+
+  function answer(val){
+    var log = loadLog();
+    log[todayKey] = val;
+    saveLog(log);
+    var b = document.getElementById(val==="mine"?"btn-mine":"btn-away");
+    b.classList.add("pop");
+    setTimeout(function(){b.classList.remove("pop");},900);
+    render();
+  }
+
+  function render(){
+    var log = loadLog();
+    var today = new Date();
+    document.getElementById("date").textContent =
+      today.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});
+
+    var todayVal = log[todayKey] || null;
+    var bm=document.getElementById("btn-mine"), ba=document.getElementById("btn-away");
+    bm.className="btn"+(todayVal==="mine"?" sel-mine":"");
+    ba.className="btn"+(todayVal==="away"?" sel-away":"");
+
+    var re=document.getElementById("reentry");
+    if(todayVal==="away"){
+      re.style.display="block";
+      re.textContent="Expected. It's built into the plan. Tomorrow you don't restart anything \u2014 you just touch one anchor. That's the whole job.";
+    } else if(todayVal==="mine"){
+      re.style.display="block";
+      re.textContent="Good. That's a night you drove.";
+    } else { re.style.display="none"; }
+
+    var week = lastNDays(7);
+    var dots = document.getElementById("dots");
+    dots.innerHTML="";
+    week.forEach(function(d){
+      var k=fmt(d), v=log[k], isToday=(k===todayKey);
+      var wrap=document.createElement("div"); wrap.className="day";
+      var dot=document.createElement("div");
+      dot.className="dot"+(v==="mine"?" mine":"")+(v==="away"?" away":"")+(isToday?" today":"");
+      var lbl=document.createElement("div"); lbl.className="dlabel"; lbl.textContent=WEEKDAY[d.getDay()];
+      wrap.appendChild(dot); wrap.appendChild(lbl); dots.appendChild(wrap);
+    });
+
+    var tracked = week.filter(function(d){return log[fmt(d)];});
+    var mine = tracked.filter(function(d){return log[fmt(d)]==="mine";}).length;
+    document.getElementById("tally").innerHTML =
+      "<b>"+mine+"</b> "+(mine===1?"night":"nights")+" felt like yours"+
+      (tracked.length>0?(" of "+tracked.length+" logged"):"");
+
+    var v;
+    if(tracked.length===0){ v="No nights logged yet this week. Start with tonight."; }
+    else if(mine>=4){ v="That's a good week. You were in the driver's seat."; }
+    else if(mine>=2){ v="A mixed week \u2014 and the nights you held onto still count."; }
+    else { v="Rough stretch. You don't restart anything. Tomorrow, one anchor \u2014 that's the whole job."; }
+    document.getElementById("verdict").textContent = v;
+
+    document.getElementById("nosave").style.display = storageOK ? "none" : "block";
+  }
+
+  render();
+
+  // Register the service worker so the app works offline + installs cleanly.
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("sw.js").catch(function (e) {
+        console.log("SW registration skipped:", e);
+      });
+    });
+  }
+</script>
+</body>
+</html>
